@@ -1719,6 +1719,15 @@ function renderProjectDetail() {
       : null;
 
   const highlightedSnippet = highlightCode(project.code.snippet);
+  const assets = [...(project.models || []), ...(project.diagrams || []), ...(project.photos || [])].filter(
+    (item) => item && item.path
+  );
+  const gridColsClass =
+    assets.length === 1
+      ? "grid-cols-1 max-w-xl"
+      : assets.length === 2 || assets.length === 4
+        ? "grid-cols-1 sm:grid-cols-2"
+        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
 
   el.innerHTML = `
     <!-- Header -->
@@ -1822,38 +1831,58 @@ function renderProjectDetail() {
       </div>
     </section>
 
-    <!-- Section 04: Hardware Bench & CAD Artifacts -->
-    <section class="container-site section pt-0">
-      <div class="flex items-baseline gap-3 mb-8">
-        <span class="ref-tag">${getArchitectureSvg(project.slug) ? "04" : "03"}</span>
-        <h2 class="font-display font-semibold text-2xl">Hardware &amp; Bring-Up Assets</h2>
+    ${assets.length > 0 ? `
+    <!-- Section 04: Interactive 3D CAD, Hardware Renders & Schematics -->
+    <section id="hardware-assets" class="container-site section pt-0">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="flex flex-wrap items-center gap-3 mb-2">
+            <span class="ref-tag">${getArchitectureSvg(project.slug) ? "04" : "03"}</span>
+            <h2 class="font-display font-semibold text-2xl">Hardware, 3D CAD &amp; Schematics</h2>
+            <span class="font-mono text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Hand-Made · Source CAD &amp; KiCad · No AI</span>
+          </div>
+          <p class="text-xs sm:text-sm text-ink-dim max-w-[68ch]">
+            Every 3D model, board render, copper layout, and schematic is exported directly from hand-designed KiCad and CAD files (zero AI-generated imagery). Drag 3D models to rotate, or inspect full resolution.
+          </p>
+        </div>
       </div>
 
-      <!-- Hardware & CAD Visual Assets -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        ${[...project.models, ...project.photos].map((item, idx) => {
-    const assetSrc = resolveAssetPath(item.path, project.slug);
-    return `
-          <div class="bg-bg-raised/40 border border-line rounded-xl overflow-hidden flex flex-col justify-between hover:border-line-hover transition-colors group">
-            <div class="relative aspect-[4/3] bg-bg/90 flex items-center justify-center overflow-hidden border-b border-line-soft">
-              <img src="${esc(assetSrc)}" alt="${esc(item.label)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-              <div class="hidden flex flex-col items-center justify-center p-4 text-center">
-                <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-cyan mb-1.5">
-                  ${icons.chip} ASSET [0${idx + 1}]
-                </span>
-                <span class="font-mono text-[10px] text-ink-faint">Drop file into:</span>
-                <p class="font-mono text-[10px] text-copper mt-0.5 truncate max-w-[20ch]" title="public${esc(assetSrc)}">public${esc(assetSrc)}</p>
-              </div>
+      <div class="grid ${gridColsClass} gap-5">
+        ${assets.map((item, idx) => {
+          const assetSrc = resolveAssetPath(item.path, project.slug);
+          const modelSrc = item.model3d ? resolveAssetPath(item.model3d, project.slug) : "";
+          const categoryLabel = item.category || "Hardware Asset";
+          const captionText = item.caption || "Click to inspect";
+          return `
+          <article class="asset-card bg-bg-raised/45 border border-line rounded-xl overflow-hidden flex flex-col justify-between hover:border-copper/60 transition-all duration-200 group">
+            <div class="relative aspect-[4/3] w-full bg-[#070A0D] flex items-center justify-center overflow-hidden border-b border-line-soft">
+              <img src="${esc(assetSrc)}" alt="${esc(item.label)}" class="w-full h-full object-contain transition-all duration-300 ${modelSrc ? "" : "group-hover:scale-[1.03] cursor-zoom-in"}" loading="lazy" ${modelSrc ? "" : `data-open-lightbox="${idx}"`} />
+              ${modelSrc ? `<div class="absolute inset-0 z-[5]" data-inline-3d-idx="${idx}"></div>` : ""}
+              <span class="absolute top-3 left-3 z-10 pointer-events-none font-mono text-[10px] text-copper bg-[#0B0D10]/85 border border-copper/25 px-2 py-0.5 rounded backdrop-blur-sm">
+                ${esc(categoryLabel)}
+              </span>
+              <button type="button"
+                      data-open-lightbox="${idx}"
+                      aria-label="Inspect ${esc(item.label)} full resolution"
+                      class="absolute top-3 right-3 z-20 font-mono text-[10px] text-ink hover:text-copper bg-[#0B0D10]/85 border border-line hover:border-copper/60 px-2.5 py-1 rounded backdrop-blur-sm cursor-pointer transition-colors">
+                ${modelSrc ? "Fullscreen 3D &nearr;" : "Zoom &nearr;"}
+              </button>
+              ${modelSrc ? `
+                <span class="3d-drag-hint absolute bottom-2.5 left-3 z-10 pointer-events-none font-mono text-[10px] text-cyan bg-[#0B0D10]/80 border border-cyan/25 px-2 py-0.5 rounded backdrop-blur-sm">
+                  Drag to rotate 3D
+                </span>` : ""}
             </div>
-            <div class="p-4">
-              <h4 class="font-display font-semibold text-sm text-ink mb-1">${esc(item.label)}</h4>
-              <p class="font-mono text-[10px] text-ink-faint truncate" title="${esc(assetSrc)}">${esc(assetSrc)}</p>
-            </div>
-          </div>
+            <button type="button"
+                    data-open-lightbox="${idx}"
+                    class="p-4 w-full text-left bg-transparent border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-copper/60">
+              <h3 class="font-display font-semibold text-sm text-ink group-hover:text-copper transition-colors mb-1">${esc(item.label)}</h3>
+              <p class="text-xs text-ink-dim leading-snug">${esc(captionText)}</p>
+            </button>
+          </article>
         `;
-  }).join("")}
+        }).join("")}
       </div>
-    </section>
+    </section>` : ""}
   `;
 
   // Attach clipboard copy handler directly to the rendered button
@@ -1861,6 +1890,329 @@ function renderProjectDetail() {
   if (copyBtn) {
     copyBtn.onclick = () => window.copyToClipboard(project.code.snippet, copyBtn);
   }
+
+  // Attach inline 3D viewers (lazy-loaded on scroll) and high-res zoom/3D lightbox
+  if (assets.length > 0) {
+    initAssetSection(el, assets, project.slug);
+  }
+}
+
+function initAssetSection(container, assets, slug) {
+  // 1. Lazy-load Three.js only if this project contains 3D GLB assets
+  const inline3dSlots = container.querySelectorAll("[data-inline-3d-idx]");
+  let viewerModulePromise = null;
+  const loadViewerModule = () => {
+    if (!viewerModulePromise) viewerModulePromise = import("./viewer3d.js");
+    return viewerModulePromise;
+  };
+
+  if (inline3dSlots.length > 0) {
+    const activateInlineSlot = (slot) => {
+      if (slot.dataset.mounted) return;
+      slot.dataset.mounted = "1";
+      const idx = Number(slot.dataset.inline3dIdx);
+      const item = assets[idx];
+      if (!item || !item.model3d) return;
+      const modelUrl = resolveAssetPath(item.model3d, slug);
+      loadViewerModule().then(({ mountModelViewer }) => {
+        if (!document.body.contains(slot)) return;
+        const posterImg = slot.parentElement ? slot.parentElement.querySelector("img") : null;
+        mountModelViewer(slot, {
+          modelUrl,
+          allowZoom: false,
+          autoRotate: true,
+          yawDeg: item.yawDeg ?? 28,
+          pitchDeg: item.pitchDeg ?? 30,
+          exploded: true,
+          onLoad: () => {
+            if (posterImg) posterImg.classList.add("opacity-0", "pointer-events-none");
+          },
+          onError: () => {
+            if (posterImg) posterImg.classList.remove("opacity-0", "pointer-events-none");
+          },
+        });
+      }).catch((err) => {
+        console.warn("3D inline preview fallback to poster:", err);
+      });
+    };
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              activateInlineSlot(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "250px 0px" }
+      );
+      inline3dSlots.forEach((slot) => obs.observe(slot));
+    } else {
+      inline3dSlots.forEach(activateInlineSlot);
+    }
+  }
+
+  // 2. Full-resolution Lightbox (Interactive 3D Orbit + Wheel-Zoomable 2D Schematics)
+  let modal = document.getElementById("asset-lightbox");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "asset-lightbox";
+    modal.className = "fixed inset-0 z-[100] hidden items-center justify-center bg-black/92 backdrop-blur-md p-3 sm:p-6";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Hardware asset inspector");
+    modal.innerHTML = `
+      <div class="relative w-full max-w-6xl h-[88vh] flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="lb-category" class="font-mono text-[11px] text-copper uppercase tracking-wider"></p>
+            <h3 id="lb-title" class="font-display font-semibold text-base sm:text-lg text-ink truncate"></h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div id="lb-3d-controls" class="hidden flex items-center gap-1.5">
+              <button type="button" id="lb-explode" class="hidden font-mono text-xs text-copper hover:text-ink border border-copper/40 bg-copper/10 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors">Exploded: ON</button>
+              <button type="button" id="lb-spin" class="font-mono text-xs text-ink-dim hover:text-ink border border-line bg-bg-raised/80 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors">Pause Spin</button>
+              <button type="button" id="lb-reset-3d" class="font-mono text-xs text-ink-dim hover:text-ink border border-line bg-bg-raised/80 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors">Reset View</button>
+            </div>
+            <div id="lb-2d-controls" class="hidden flex items-center gap-1.5">
+              <button type="button" id="lb-zoom-out" aria-label="Zoom out" class="font-mono text-xs text-ink-dim hover:text-ink border border-line bg-bg-raised/80 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors">- Zoom</button>
+              <span id="lb-zoom-readout" class="font-mono text-xs text-cyan px-1.5 min-w-[44px] text-center">100%</span>
+              <button type="button" id="lb-zoom-in" aria-label="Zoom in" class="font-mono text-xs text-ink-dim hover:text-ink border border-line bg-bg-raised/80 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors">+ Zoom</button>
+              <button type="button" id="lb-zoom-reset" class="font-mono text-xs text-ink-dim hover:text-ink border border-line bg-bg-raised/80 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors">Fit</button>
+            </div>
+            ${assets.length > 1 ? `
+              <button type="button" id="lb-prev" aria-label="Previous asset" class="font-mono text-xs text-ink-dim hover:text-ink border border-line bg-bg-raised/80 px-3 py-1.5 rounded-lg cursor-pointer transition-colors">&larr; Prev</button>
+              <button type="button" id="lb-next" aria-label="Next asset" class="font-mono text-xs text-ink-dim hover:text-ink border border-line bg-bg-raised/80 px-3 py-1.5 rounded-lg cursor-pointer transition-colors">Next &rarr;</button>
+            ` : ""}
+            <button type="button" id="lb-close" aria-label="Close inspector" class="font-mono text-xs text-ink hover:text-copper border border-line bg-bg-raised/80 px-3 py-1.5 rounded-lg cursor-pointer transition-colors">ESC &times;</button>
+          </div>
+        </div>
+        <div id="lb-stage" class="relative flex-1 min-h-0 bg-[#070A0D] border border-line rounded-xl overflow-hidden flex items-center justify-center select-none">
+          <img id="lb-img" src="" alt="" class="max-h-full max-w-full object-contain origin-center transition-transform duration-75" draggable="false" />
+          <div id="lb-3d-host" class="hidden absolute inset-0 w-full h-full"></div>
+          <div id="lb-loading" class="hidden font-mono text-xs text-cyan">Loading 3D geometry...</div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-ink-faint">
+          <span id="lb-caption" class="text-ink-dim"></span>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-emerald-400/90">Hand-Made Source Export · No AI</span>
+            <span id="lb-counter"></span>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  let activeIdx = 0;
+  let activeViewer = null;
+  let explodedState = true;
+  let zoomScale = 1;
+  let panX = 0;
+  let panY = 0;
+  let dragging2D = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+
+  const stageEl = modal.querySelector("#lb-stage");
+  const imgEl = modal.querySelector("#lb-img");
+  const host3dEl = modal.querySelector("#lb-3d-host");
+  const loadingEl = modal.querySelector("#lb-loading");
+  const controls3dEl = modal.querySelector("#lb-3d-controls");
+  const controls2dEl = modal.querySelector("#lb-2d-controls");
+  const explodeBtn = modal.querySelector("#lb-explode");
+  const spinBtn = modal.querySelector("#lb-spin");
+  const reset3dBtn = modal.querySelector("#lb-reset-3d");
+  const zoomOutBtn = modal.querySelector("#lb-zoom-out");
+  const zoomInBtn = modal.querySelector("#lb-zoom-in");
+  const zoomResetBtn = modal.querySelector("#lb-zoom-reset");
+  const zoomReadout = modal.querySelector("#lb-zoom-readout");
+  const titleEl = modal.querySelector("#lb-title");
+  const catEl = modal.querySelector("#lb-category");
+  const capEl = modal.querySelector("#lb-caption");
+  const cntEl = modal.querySelector("#lb-counter");
+  const prevBtn = modal.querySelector("#lb-prev");
+  const nextBtn = modal.querySelector("#lb-next");
+  const closeBtn = modal.querySelector("#lb-close");
+
+  const disposeActive3D = () => {
+    if (activeViewer) {
+      activeViewer.dispose();
+      activeViewer = null;
+    }
+    host3dEl.innerHTML = "";
+    host3dEl.classList.add("hidden");
+    loadingEl.classList.add("hidden");
+  };
+
+  const applyTransform2D = () => {
+    imgEl.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+    imgEl.style.cursor = zoomScale > 1 ? (dragging2D ? "grabbing" : "grab") : "zoom-in";
+    zoomReadout.textContent = `${Math.round(zoomScale * 100)}%`;
+  };
+
+  const resetZoom2D = () => {
+    zoomScale = 1;
+    panX = 0;
+    panY = 0;
+    applyTransform2D();
+  };
+
+  const showAt = (idx) => {
+    activeIdx = (idx + assets.length) % assets.length;
+    const item = assets[activeIdx];
+    const imgSrc = resolveAssetPath(item.path, slug);
+    disposeActive3D();
+    resetZoom2D();
+
+    titleEl.textContent = item.label;
+    catEl.textContent = item.category || "Hardware Asset";
+    capEl.textContent = item.model3d
+      ? `${item.caption || ""} (Drag to orbit, scroll to zoom, right-drag to pan)`
+      : `${item.caption || ""} (Scroll to zoom, drag to pan)`;
+    cntEl.textContent = `${activeIdx + 1} / ${assets.length}`;
+
+    if (item.model3d) {
+      const modelUrl = resolveAssetPath(item.model3d, slug);
+      imgEl.classList.add("hidden");
+      controls2dEl.classList.add("hidden");
+      controls3dEl.classList.remove("hidden");
+      host3dEl.classList.remove("hidden");
+      loadingEl.classList.remove("hidden");
+      explodeBtn.classList.add("hidden");
+      explodedState = true;
+      explodeBtn.textContent = "Exploded: ON";
+      spinBtn.textContent = "Pause Spin";
+
+      loadViewerModule().then(({ mountModelViewer }) => {
+        if (modal.classList.contains("hidden")) return;
+        activeViewer = mountModelViewer(host3dEl, {
+          modelUrl,
+          allowZoom: true,
+          autoRotate: true,
+          yawDeg: item.yawDeg ?? 28,
+          pitchDeg: item.pitchDeg ?? 30,
+          exploded: true,
+          onLoad: ({ hasExplode }) => {
+            loadingEl.classList.add("hidden");
+            if (hasExplode) explodeBtn.classList.remove("hidden");
+          },
+          onError: () => {
+            disposeActive3D();
+            imgEl.src = imgSrc;
+            imgEl.alt = item.label;
+            imgEl.classList.remove("hidden");
+            controls3dEl.classList.add("hidden");
+            controls2dEl.classList.remove("hidden");
+          },
+        });
+      });
+    } else {
+      controls3dEl.classList.add("hidden");
+      controls2dEl.classList.remove("hidden");
+      imgEl.classList.remove("hidden");
+      imgEl.src = imgSrc;
+      imgEl.alt = item.label;
+    }
+  };
+
+  const openAt = (idx) => {
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.body.style.overflow = "hidden";
+    showAt(idx);
+    closeBtn.focus();
+  };
+
+  const close = () => {
+    disposeActive3D();
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    document.body.style.overflow = "";
+  };
+
+  container.querySelectorAll("[data-open-lightbox]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAt(Number(btn.dataset.openLightbox));
+    });
+  });
+
+  // 3D inspector toolbar handlers
+  reset3dBtn.onclick = () => { if (activeViewer) activeViewer.resetView(); };
+  spinBtn.onclick = () => {
+    if (!activeViewer) return;
+    const spinning = activeViewer.toggleAutoRotate();
+    spinBtn.textContent = spinning ? "Pause Spin" : "Auto-Spin";
+  };
+  explodeBtn.onclick = () => {
+    if (!activeViewer) return;
+    explodedState = !explodedState;
+    activeViewer.setExploded(explodedState);
+    explodeBtn.textContent = explodedState ? "Exploded: ON" : "Exploded: OFF";
+  };
+
+  // 2D zoom & pan handlers
+  zoomInBtn.onclick = () => {
+    zoomScale = Math.min(6, +(zoomScale * 1.35).toFixed(2));
+    applyTransform2D();
+  };
+  zoomOutBtn.onclick = () => {
+    zoomScale = Math.max(1, +(zoomScale / 1.35).toFixed(2));
+    if (zoomScale <= 1.02) resetZoom2D();
+    else applyTransform2D();
+  };
+  zoomResetBtn.onclick = resetZoom2D;
+
+  stageEl.addEventListener("wheel", (e) => {
+    if (imgEl.classList.contains("hidden")) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    const next = Math.min(8, Math.max(1, zoomScale * factor));
+    zoomScale = next;
+    if (zoomScale <= 1.02) resetZoom2D();
+    else applyTransform2D();
+  }, { passive: false });
+
+  imgEl.addEventListener("mousedown", (e) => {
+    if (imgEl.classList.contains("hidden")) return;
+    if (zoomScale <= 1) {
+      zoomScale = 2;
+      applyTransform2D();
+      return;
+    }
+    dragging2D = true;
+    dragStartX = e.clientX - panX;
+    dragStartY = e.clientY - panY;
+    applyTransform2D();
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!dragging2D) return;
+    panX = e.clientX - dragStartX;
+    panY = e.clientY - dragStartY;
+    applyTransform2D();
+  });
+  window.addEventListener("mouseup", () => {
+    if (dragging2D) {
+      dragging2D = false;
+      applyTransform2D();
+    }
+  });
+
+  if (prevBtn) prevBtn.onclick = () => showAt(activeIdx - 1);
+  if (nextBtn) nextBtn.onclick = () => showAt(activeIdx + 1);
+  closeBtn.onclick = close;
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (modal.classList.contains("hidden")) return;
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft" && assets.length > 1) showAt(activeIdx - 1);
+    else if (e.key === "ArrowRight" && assets.length > 1) showAt(activeIdx + 1);
+  });
 }
 
 // ---- projects page header --------------------------------------------------

@@ -95,9 +95,8 @@ const siteData = {
         { label: "GPIO Mapping", value: "19 Pins (10 Row outputs, 9 Col inputs, 1 RGB DIN)" },
       ],
       diagrams: [
-        { label: "Schematic", path: "public/images/keyboard/schematic.png" },
-        { label: "PCB layout", path: "public/images/keyboard/pcb-layout.png" },
-        { label: "Switch matrix", path: "public/images/keyboard/matrix.png" },
+        { label: "Dual-Layer PCB Copper Layout", path: "/images/keyboard/pcb-layout.svg", category: "Vector SVG · KiCad", caption: "Clean NPTH outline holes, F.Cu / B.Cu traces & silkscreen (zoomable vector)" },
+        { label: "Full Matrix & RGB Schematic", path: "/images/keyboard/schematic.webp", category: "4K Schematic · KiCad", caption: "High-res schematic: 10x9 diode matrix, KB2040 MCU & 82-LED chain" },
       ],
       code: {
         heading: "Firmware: KMK Matrix Mapping & Custom Procedural RGB",
@@ -156,15 +155,12 @@ if __name__ == '__main__':
     keyboard.go()`,
       },
       models: [
-        { label: "Top housing CAD", path: "public/images/keyboard/case-top.png" },
-        { label: "Switch plate CAD", path: "public/images/keyboard/switch-plate.png" },
+        { label: "Populated 3D PCB (Top & MCU)", path: "/images/keyboard/pcb-3d-top.webp", model3d: "/models/keyboard/pcb.glb", yawDeg: 24, pitchDeg: 34, category: "3D KiCad GLB", caption: "Drag to rotate full KiCad PCB with KB2040, stabilizers & gold pads" },
+        { label: "3D PCB Bottom (Hotswap & RGB)", path: "/images/keyboard/pcb-3d-bottom.webp", model3d: "/models/keyboard/pcb.glb", yawDeg: 205, pitchDeg: -38, category: "3D KiCad GLB", caption: "Drag to inspect 91 Kailh MX hotswap sockets, diodes & SK6812MINI LEDs" },
+        { label: "2-Piece Case Assembly CAD", path: "/images/keyboard/case-top.webp", model3d: "/models/keyboard/case-assembly.glb", yawDeg: -24, pitchDeg: 28, category: "3D CAD Model", caption: "Drag to orbit | Switch plate & bottom enclosure (exploded view toggle)" },
+        { label: "Switch Plate CAD", path: "/images/keyboard/switch-plate.webp", model3d: "/models/keyboard/switch-plate.glb", yawDeg: 24, pitchDeg: 36, category: "3D CAD Model", caption: "Drag to inspect 91-key cutouts, stabilizer slots & KB2040 window" },
       ],
-      photos: [
-        { label: "Assembled board", path: "photo-1.jpg" },
-        { label: "Bare PCB", path: "photo-2.jpg" },
-        { label: "RGB lit", path: "photo-3.jpg" },
-        { label: "Build in progress", path: "photo-4.jpg" },
-      ],
+      photos: [],
     },
 
     {
@@ -198,11 +194,7 @@ if __name__ == '__main__':
         { label: "Display", value: "SPI-driven high-contrast driver instrument HUD" },
         { label: "Power Isolation", value: "Galvanically isolated logic-to-inverter barrier" },
       ],
-      diagrams: [
-        { label: "CAN network topology", path: "public/images/solar-car/lv-block.png" },
-        { label: "12V power distribution map", path: "public/images/solar-car/harness.png" },
-        { label: "Instrument cluster schematic", path: "public/images/solar-car/cluster.png" },
-      ],
+      diagrams: [],
       code: {
         heading: "Embedded Software: CAN Frame Dispatcher & Watchdog",
         intro:
@@ -247,16 +239,8 @@ public class CanTelemetryDispatcher {
     }
 }`,
       },
-      models: [
-        { label: "LV distribution enclosure", path: "public/images/solar-car/lv-board.png" },
-        { label: "Dash display bezel CAD", path: "public/images/solar-car/enclosure.png" },
-      ],
-      photos: [
-        { label: "Solar car on-track", path: "photo-1.jpg" },
-        { label: "Telemetry bench validation", path: "photo-2.jpg" },
-        { label: "Wiring harness & CAN drop", path: "photo-3.jpg" },
-        { label: "Driver cockpit HUD", path: "photo-4.jpg" },
-      ],
+      models: [],
+      photos: [],
     },
 
     {
@@ -291,11 +275,7 @@ public class CanTelemetryDispatcher {
         { label: "Remote Ingress", value: "Cloudflare Zero Trust (cloudflare_tunnelnet bridge)" },
         { label: "Hardware Transcoding", value: "Direct GPU pass-through (/dev/dri) on Jellyfin" },
       ],
-      diagrams: [
-        { label: "Service architecture diagram", path: "public/images/homelab/architecture.png" },
-        { label: "Network & tunnel topology", path: "public/images/homelab/network.png" },
-        { label: "Proxmox VM/LXC layout", path: "public/images/homelab/proxmox.png" },
-      ],
+      diagrams: [],
       code: {
         heading: "Service Fleet: 10 Docker Compose Stacks",
         intro:
@@ -303,16 +283,8 @@ public class CanTelemetryDispatcher {
         language: "docker-compose",
         snippet: ``,
       },
-      models: [
-        { label: "Server hardware layout", path: "public/images/homelab/hardware.png" },
-        { label: "Storage partition / ZFS layout", path: "public/images/homelab/storage.png" },
-      ],
-      photos: [
-        { label: "Proxmox dashboard", path: "photo-1.jpg" },
-        { label: "Jellyfin media library", path: "photo-2.jpg" },
-        { label: "Home Assistant overview", path: "photo-3.jpg" },
-        { label: "Physical server setup", path: "photo-4.jpg" },
-      ],
+      models: [],
+      photos: [],
     },
 
     {
@@ -346,11 +318,7 @@ public class CanTelemetryDispatcher {
         { label: "Chassis Control", value: "Dual closed-loop PID (translation + heading)" },
         { label: "Role", value: "Co-founder, Programming Lead & Treasurer" },
       ],
-      diagrams: [
-        { label: "3-wheel odometry geometry", path: "public/images/vexu/auton-flow.png" },
-        { label: "Sensor fusion architecture", path: "public/images/vexu/sensors.png" },
-        { label: "Subsystem control flow & tasks", path: "public/images/vexu/wiring.png" },
-      ],
+      diagrams: [],
       code: {
         heading: "Robotics Software: Tracking Odometry Update Loop",
         intro:
@@ -396,16 +364,8 @@ public:
     Pose getPose() const { return pose; }
 };`,
       },
-      models: [
-        { label: "Competition chassis CAD", path: "public/images/vexu/robot-cad.png" },
-        { label: "Spring-loaded odometry pods", path: "public/images/vexu/intake-cad.png" },
-      ],
-      photos: [
-        { label: "Robot at qualifier", path: "photo-1.jpg" },
-        { label: "Tracking wheel assembly", path: "photo-2.jpg" },
-        { label: "Team build night", path: "photo-3.jpg" },
-        { label: "Autonomous field diagnostics", path: "photo-4.jpg" },
-      ],
+      models: [],
+      photos: [],
     },
 
     {
@@ -436,11 +396,7 @@ public:
         { label: "Radio Protocol", value: "ExpressLRS (ELRS) 2.4 GHz" },
         { label: "Data Analysis", value: "Betaflight Blackbox Explorer for PID tuning logs" },
       ],
-      diagrams: [
-        { label: "5\" build wiring diagram", path: "public/images/fpv/wiring.png" },
-        { label: "Betaflight Blackbox PID trace", path: "public/images/fpv/blackbox.png" },
-        { label: "Frequency response / RPM filter", path: "public/images/fpv/filter.png" },
-      ],
+      diagrams: [],
       code: {
         heading: "Configuration: Betaflight CLI Dump (Rates & Filtering)",
         intro:
@@ -488,15 +444,9 @@ set dyn_notch_max_hz = 600
 set motor_pwm_protocol = DSHOT600`,
       },
       models: [
-        { label: "5\" freestyle frame top-down", path: "public/images/fpv/frame-top.png" },
-        { label: "Component stack layout", path: "public/images/fpv/stack.png" },
+        { label: "DJI O4 Lite Wide-Angle Canopy CAD", path: "/images/fpv/o4-lite-canopy.webp", model3d: "/models/fpv/o4-lite-canopy.glb", yawDeg: 42, pitchDeg: 24, category: "3D CAD Model", caption: "Drag to orbit organic lattice wide-angle camera canopy mod" },
       ],
-      photos: [
-        { label: "Miniwhoop build", path: "photo-1.jpg" },
-        { label: "5\" frame assembly", path: "photo-2.jpg" },
-        { label: "Blackbox log analysis", path: "photo-3.jpg" },
-        { label: "FPV flight shot", path: "photo-4.jpg" },
-      ],
+      photos: [],
     },
   ],
 
